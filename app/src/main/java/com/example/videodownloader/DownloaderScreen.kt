@@ -340,6 +340,7 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
     val isDownloading = downloadUiState.isRunning || isStartingDownload
     var downloadMessage by remember { mutableStateOf("") }
     var prayerMessage by remember { mutableStateOf("") }
+    var isFrameCatcherOpen by remember { mutableStateOf(false) }
 
     // Centralized monochrome cinematic palette.
     val auroraCard = AppPalette.Card
@@ -497,9 +498,9 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
         }
     }
 
-    LaunchedEffect(downloadUiState.savedUri, activityResumed) {
+    LaunchedEffect(downloadUiState.savedUri, activityResumed, isFrameCatcherOpen) {
         val savedUriString = downloadUiState.savedUri ?: return@LaunchedEffect
-        if (!activityResumed) return@LaunchedEffect
+        if (!activityResumed || isFrameCatcherOpen) return@LaunchedEffect
 
         try {
             val savedUri = savedUriString.toUri()
@@ -1229,7 +1230,9 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
 
                                     AnimatedVisibility(
                                         visible = !isDownloading &&
+                                                !isFrameCatcherOpen &&
                                                 downloadMessage.isNotBlank(),
+
                                         enter = fadeIn(tween(260)) +
                                                 expandVertically(
                                                     expandFrom = Alignment.Top,
@@ -1569,7 +1572,10 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                             }
                         }
                     }
-
+                    FrameCatcherGame(
+                        context = context,
+                        onGameOpenChanged = { isFrameCatcherOpen = it }
+                    )
                     AnimatedVisibility(
                         visible = !engineReady,
                         enter = fadeIn(tween(260)) +
