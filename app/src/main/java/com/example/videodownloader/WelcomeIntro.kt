@@ -2,13 +2,11 @@ package com.example.videodownloader
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,6 +47,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 
 @Composable
 internal fun WelcomeIntroScreen(
@@ -61,6 +62,7 @@ internal fun WelcomeIntroScreen(
     var showButton by remember { mutableStateOf(false) }
 
     val sweepProgress = remember { Animatable(-0.35f) }
+    val startButtonPress = rememberPressFeedback()
 
     LaunchedEffect(Unit) {
         delay(120.milliseconds)
@@ -102,39 +104,29 @@ internal fun WelcomeIntroScreen(
         ) {
             AnimatedVisibility(
                 visible = showBrand,
-                enter = fadeIn(tween(700)) +
-                        scaleIn(
-                            initialScale = 0.84f,
-                            animationSpec = tween(750, easing = FastOutSlowInEasing)
-                        )
+                enter = fadeIn(tween(700))
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(
                         modifier = Modifier
-                            .size(104.dp)
-                            .clip(CircleShape)
+                            .size(148.dp)
                             .background(
-                                Brush.linearGradient(
+                                Brush.radialGradient(
                                     colors = listOf(
-                                        Color(0xFF637CE0),
-                                        Color(0xFF7164D8),
-                                        Color(0xFF9B75D1)
+                                        Color.White.copy(alpha = 0.12f),
+                                        Color.White.copy(alpha = 0.035f),
+                                        Color.Transparent
                                     )
-                                )
-                            )
-                            .border(
-                                width = 1.dp,
-                                color = Color(0x80DCE5FF),
+                                ),
                                 shape = CircleShape
                             ),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = "↓",
-                            color = Color.White,
-                            fontSize = 68.sp,
-                            lineHeight = 72.sp,
-                            fontWeight = FontWeight.Light
+                        Image(
+                            painter = painterResource(id = R.drawable.icon_transparent),
+                            contentDescription = "شعار VideoDownloader",
+                            modifier = Modifier.size(124.dp),
+                            contentScale = ContentScale.Fit
                         )
                     }
 
@@ -142,7 +134,7 @@ internal fun WelcomeIntroScreen(
 
                     Text(
                         text = "VideoDownloader",
-                        color = Color(0xFFF5F6FF),
+                        color = Color(0xFFF5F5F5),
                         fontSize = 29.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.2.sp,
@@ -158,7 +150,7 @@ internal fun WelcomeIntroScreen(
                     .width(176.dp)
                     .height(2.dp)
                     .clip(CircleShape)
-                    .background(Color(0x554C5C85))
+                    .background(Color(0x554F4F4F))
             ) {
                 Box(
                     modifier = Modifier
@@ -171,7 +163,7 @@ internal fun WelcomeIntroScreen(
                             Brush.horizontalGradient(
                                 colors = listOf(
                                     Color.Transparent,
-                                    Color(0xFFDCE7FF),
+                                    Color(0xFFE8E8E8),
                                     Color.Transparent
                                 )
                             )
@@ -192,7 +184,7 @@ internal fun WelcomeIntroScreen(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = "فيديوهاتك، بجودتك المفضلة.",
-                        color = Color(0xFFF2F3FF),
+                        color = Color(0xFFF5F5F5),
                         fontSize = 21.sp,
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
@@ -202,7 +194,7 @@ internal fun WelcomeIntroScreen(
 
                     Text(
                         text = "نزّل من YouTube وFacebook وInstagram وTikTok، واختر الجودة المناسبة.",
-                        color = Color(0xFFD1D8EB),
+                        color = Color(0xFFC6C6C6),
                         fontSize = 15.sp,
                         lineHeight = 25.sp,
                         textAlign = TextAlign.Center
@@ -212,7 +204,7 @@ internal fun WelcomeIntroScreen(
 
                     Text(
                         text = "تابع تقدّم التنزيل، واحفظ الفيديو مباشرةً على جهازك.",
-                        color = Color(0xFFD1D8EB),
+                        color = Color(0xFFC6C6C6),
                         fontSize = 15.sp,
                         lineHeight = 25.sp,
                         textAlign = TextAlign.Center
@@ -235,12 +227,12 @@ internal fun WelcomeIntroScreen(
                         modifier = Modifier
                             .width(42.dp)
                             .height(1.dp)
-                            .background(Color(0x88DCC79F))
+                            .background(Color(0x88999999))
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = "إهداء إلى من أحب",
-                        color = Color(0xFFE8D6B5),
+                        color = Color(0xFFE0E0E0),
                         fontFamily = FontFamily.Serif,
                         fontSize = 27.sp,
                         fontWeight = FontWeight.Normal,
@@ -262,26 +254,32 @@ internal fun WelcomeIntroScreen(
                 Button(
                     onClick = onStart,
                     enabled = !isLaunching,
+                    interactionSource = startButtonPress.interactionSource,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(58.dp),
-                    shape = RoundedCornerShape(18.dp),
+                        .height(58.dp)
+                        .graphicsLayer {
+                            scaleX = startButtonPress.scale
+                            scaleY = startButtonPress.scale
+                            translationY = startButtonPress.offsetY.toPx()
+                        },
+                    shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF7164D8),
-                        disabledContainerColor = Color(0x997164D8)
+                        containerColor = Color(0xFFF4F4F4),
+                        disabledContainerColor = Color(0xFF555555)
                     )
                 ) {
                     if (isLaunching) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(19.dp),
-                            color = Color.White,
+                            color = Color(0xFF050505),
                             strokeWidth = 2.dp
                         )
                         Spacer(modifier = Modifier.width(11.dp))
                     }
                     Text(
                         text = if (isLaunching) "جارٍ تجهيز التطبيق..." else "بدء استخدام التطبيق",
-                        color = Color.White,
+                        color = Color(0xFF050505),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )

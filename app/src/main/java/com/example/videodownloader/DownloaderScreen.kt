@@ -92,6 +92,10 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 import java.util.Locale
 import kotlin.collections.filter
 import kotlin.time.Duration.Companion.seconds
+import com.example.videodownloader.ui.theme.AppPalette
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 private const val TAG = "VideoDownloader"
 private fun hasValidatedInternet(context: Context): Boolean {
     val manager = context.getSystemService(
@@ -140,13 +144,22 @@ private fun DownloadQueueTaskCard(
         .coerceIn(0f, 100f)
     val statusLabel = when (task.status) {
         DownloadTaskUiState.STATUS_QUEUED -> "في الانتظار"
-        DownloadTaskUiState.STATUS_RUNNING -> "جاري التنزيل"
+        DownloadTaskUiState.STATUS_RUNNING -> "جارٍ التنزيل"
         DownloadTaskUiState.STATUS_WAITING_FOR_NETWORK -> "في انتظار الإنترنت"
         DownloadTaskUiState.STATUS_SUCCEEDED -> "اكتمل التنزيل"
         DownloadTaskUiState.STATUS_FAILED -> "فشل التنزيل"
         DownloadTaskUiState.STATUS_CANCELLED -> "تم الإلغاء"
         else -> task.status
     }
+    val statusColor = when (task.status) {
+        DownloadTaskUiState.STATUS_SUCCEEDED -> AppPalette.Success
+        DownloadTaskUiState.STATUS_FAILED,
+        DownloadTaskUiState.STATUS_CANCELLED -> AppPalette.Danger
+        DownloadTaskUiState.STATUS_WAITING_FOR_NETWORK -> AppPalette.Warning
+        else -> auroraMuted
+    }
+
+    val cancelButtonPress = rememberPressFeedback()
 
     Column(
         modifier = modifier
@@ -157,8 +170,8 @@ private fun DownloadQueueTaskCard(
                 scaleY = scale
             }
             .background(
-                color = Color(0x332E3A60),
-                shape = RoundedCornerShape(15.dp)
+                color = Color(0xC6101010),
+                shape = RoundedCornerShape(12.dp)
             )
             .padding(13.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -198,7 +211,7 @@ private fun DownloadQueueTaskCard(
         ) {
             Text(
                 text = statusLabel,
-                color = auroraMuted,
+                color = statusColor,
                 fontSize = 12.sp
             )
 
@@ -239,9 +252,18 @@ private fun DownloadQueueTaskCard(
         if (active) {
             Button(
                 onClick = onCancel,
-                modifier = Modifier.fillMaxWidth(),
+                interactionSource = cancelButtonPress.interactionSource,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .graphicsLayer {
+                        scaleX = cancelButtonPress.scale
+                        scaleY = cancelButtonPress.scale
+                        translationY = cancelButtonPress.offsetY.toPx()
+                    },
+                shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF713D55)
+                    containerColor = AppPalette.DangerContainer,
+                    contentColor = AppPalette.DangerText
                 )
             ) {
                 Text("إلغاء هذا التنزيل")
@@ -319,17 +341,17 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
     var downloadMessage by remember { mutableStateOf("") }
     var prayerMessage by remember { mutableStateOf("") }
 
-    // Midnight Aurora palette stays local to this screen.
-    val auroraCard = Color(0xE61A2341)
-    val auroraAccent = Color(0xFF7164D8)
-    val auroraAccentSoft = Color(0xFFA99CFF)
-    val auroraText = Color(0xFFF1F2FF)
-    val auroraMuted = Color(0xFFAAB7D7)
-    val auroraBorder = Color(0x3DADB8FF)
-    val auroraTrack = Color(0xFF303B61)
-    val auroraDanger = Color(0xFFFF9AAB)
-    val auroraPrayer = Color(0xFFE0D8FF)
-    val auroraSelected = Color(0x664F569D)
+    // Centralized monochrome cinematic palette.
+    val auroraCard = AppPalette.Card
+    val auroraAccent = AppPalette.Primary
+    val auroraAccentSoft = AppPalette.Secondary
+    val auroraText = AppPalette.Text
+    val auroraMuted = AppPalette.Muted
+    val auroraBorder = AppPalette.Border
+    val auroraTrack = AppPalette.Track
+    val auroraDanger = AppPalette.Danger
+    val auroraPrayer = AppPalette.Secondary
+    val auroraSelected = AppPalette.Selected
 
     val selectedFormat = AnalysisStateStore.formats.firstOrNull {
         it.isAvailable && it.formatId == AnalysisStateStore.selectedFormatId
@@ -521,7 +543,7 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                         .padding(horizontal = 18.dp, vertical = 22.dp),
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
-                    // Header: keep the existing arrow and title unchanged.
+                    // Header: the app mark replaces the old arrow glyph.
                     AnimatedVisibility(
                         visible = screenEntered,
                         enter = fadeIn(tween(650)) + slideInVertically(
@@ -540,8 +562,8 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                             horizontalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
                             Surface(
-                                color = Color(0x664D5EB8),
-                                shape = RoundedCornerShape(20.dp),
+                                color = Color(0x99101010),
+                                shape = RoundedCornerShape(16.dp),
                                 border = BorderStroke(1.dp, auroraBorder),
                                 tonalElevation = 0.dp
                             ) {
@@ -549,11 +571,11 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                                     modifier = Modifier.size(58.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(
-                                        text = "↓",
-                                        color = Color.White,
-                                        fontSize = 34.sp,
-                                        fontWeight = FontWeight.Light
+                                    Image(
+                                        painter = painterResource(id = R.drawable.icon_transparent),
+                                        contentDescription = "شعار VideoDownloader",
+                                        modifier = Modifier.size(46.dp),
+                                        contentScale = ContentScale.Fit
                                     )
                                 }
                             }
@@ -591,7 +613,7 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                     ) {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(24.dp),
+                            shape = RoundedCornerShape(16.dp),
                             colors = CardDefaults.cardColors(
                                 containerColor = auroraCard
                             ),
@@ -642,15 +664,15 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                                     },
                                     label = { Text("ضع الرابط هنا") },
                                     singleLine = true,
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = RoundedCornerShape(12.dp),
                                     enabled = !AnalysisStateStore.isAnalyzing &&
                                             !isStartingDownload,
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedTextColor = auroraText,
                                         unfocusedTextColor = auroraText,
                                         cursorColor = auroraAccentSoft,
-                                        focusedContainerColor = Color(0x33101830),
-                                        unfocusedContainerColor = Color(0x33101830),
+                                        focusedContainerColor = Color(0xB8101010),
+                                        unfocusedContainerColor = Color(0xB8101010),
                                         focusedBorderColor = auroraAccentSoft,
                                         unfocusedBorderColor = auroraBorder,
                                         focusedLabelColor = auroraAccentSoft,
@@ -754,18 +776,19 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                                         .graphicsLayer {
                                             scaleX = analysisButtonScale
                                             scaleY = analysisButtonScale
+                                            translationY = if (analysisPressed) 2.dp.toPx() else 0f
                                         },
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = RoundedCornerShape(12.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = auroraAccent,
-                                        contentColor = Color.White,
-                                        disabledContainerColor = Color(0xFF414267),
-                                        disabledContentColor = Color(0xFFB5B5CC)
+                                        contentColor = AppPalette.OnPrimary,
+                                        disabledContainerColor = AppPalette.DisabledSurface,
+                                        disabledContentColor = AppPalette.DisabledContent
                                     )
                                 ) {
                                     Text(
                                         text = if (AnalysisStateStore.isAnalyzing) {
-                                            "جاري التحليل..."
+                                            "جارٍ التحليل..."
                                         } else {
                                             "تحليل الرابط  ↗"
                                         },
@@ -873,7 +896,7 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                             // Available quality options.
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(24.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 colors = CardDefaults.cardColors(
                                     containerColor = auroraCard
                                 ),
@@ -911,6 +934,7 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
 
                                     AnalysisStateStore.formats.forEach { item ->
                                         key(item.formatId) {
+                                            val qualityPress = rememberPressFeedback()
                                             val sizeLabel = item.fileSize?.let {
                                                 val prefix =
                                                     if (item.sizeIsEstimate) "تقريبًا " else ""
@@ -925,7 +949,7 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                                                 targetValue = if (isSelected) {
                                                     auroraSelected
                                                 } else {
-                                                    Color(0x24101830)
+                                                    Color(0x22101010)
                                                 },
                                                 animationSpec = tween(
                                                     durationMillis = 340,
@@ -970,17 +994,19 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .graphicsLayer {
-                                                        scaleX = qualityScale
-                                                        scaleY = qualityScale
+                                                        scaleX = qualityScale * qualityPress.scale
+                                                        scaleY = qualityScale * qualityPress.scale
+                                                        translationY = qualityPress.offsetY.toPx()
                                                     }
                                                     .animateContentSize(),
-                                                shape = RoundedCornerShape(16.dp),
+                                                shape = RoundedCornerShape(12.dp),
                                                 color = qualityCardColor,
                                                 border = BorderStroke(
                                                     1.dp,
                                                     qualityBorderColor
                                                 ),
-                                                tonalElevation = 0.dp
+                                                tonalElevation = 0.dp,
+                                                interactionSource = qualityPress.interactionSource
                                             ) {
                                                 Row(
                                                     modifier = Modifier
@@ -1007,6 +1033,7 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                                                         enabled = !AnalysisStateStore.isAnalyzing &&
                                                                 !isStartingDownload &&
                                                                 item.isAvailable,
+                                                        interactionSource = qualityPress.interactionSource,
                                                         colors = RadioButtonDefaults.colors(
                                                             selectedColor = auroraAccentSoft,
                                                             unselectedColor = auroraMuted,
@@ -1055,7 +1082,7 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .animateContentSize(),
-                                shape = RoundedCornerShape(24.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 colors = CardDefaults.cardColors(
                                     containerColor = auroraCard
                                 ),
@@ -1183,13 +1210,14 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                                             .graphicsLayer {
                                                 scaleX = downloadButtonScale
                                                 scaleY = downloadButtonScale
+                                                translationY = if (downloadPressed) 2.dp.toPx() else 0f
                                             },
-                                        shape = RoundedCornerShape(16.dp),
+                                        shape = RoundedCornerShape(12.dp),
                                         colors = ButtonDefaults.buttonColors(
                                             containerColor = auroraAccent,
-                                            contentColor = Color.White,
-                                            disabledContainerColor = Color(0xFF414267),
-                                            disabledContentColor = Color(0xFFB5B5CC)
+                                            contentColor = AppPalette.OnPrimary,
+                                            disabledContainerColor = AppPalette.DisabledSurface,
+                                            disabledContentColor = AppPalette.DisabledContent
                                         )
                                     ) {
                                         Text(
@@ -1290,7 +1318,7 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .animateContentSize(),
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = auroraCard
                         ),
@@ -1319,6 +1347,7 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                                 }
 
                                 if (hasActiveTasks) {
+                                    val cancelAllPress = rememberPressFeedback()
                                     Button(
                                         onClick = {
                                             context.startService(
@@ -1327,8 +1356,16 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                                                 )
                                             )
                                         },
+                                        interactionSource = cancelAllPress.interactionSource,
+                                        modifier = Modifier.graphicsLayer {
+                                            scaleX = cancelAllPress.scale
+                                            scaleY = cancelAllPress.scale
+                                            translationY = cancelAllPress.offsetY.toPx()
+                                        },
+                                        shape = RoundedCornerShape(12.dp),
                                         colors = ButtonDefaults.buttonColors(
-                                            containerColor = Color(0xFF713D55)
+                                            containerColor = AppPalette.DangerContainer,
+                                            contentColor = AppPalette.DangerText
                                         )
                                     ) {
                                         Text("إلغاء الكل")
@@ -1548,9 +1585,9 @@ fun DownloaderScreen(engineReady: Boolean, context: Context) {
                     ) {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            color = Color(0x443E263D),
-                            shape = RoundedCornerShape(14.dp),
-                            border = BorderStroke(1.dp, Color(0x66FF9AAB))
+                            color = Color(0x55301818),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, Color(0x887A3A3A))
                         ) {
                             Text(
                                 text = "تعذر تهيئة محرك yt-dlp",

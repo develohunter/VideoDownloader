@@ -716,7 +716,7 @@ class DownloadForegroundService : Service() {
                 task,
                 if (networkAvailable) DownloadTaskUiState.STATUS_RUNNING
                 else DownloadTaskUiState.STATUS_WAITING_FOR_NETWORK,
-                if (networkAvailable) "جاري بدء التنزيل..." else "الاتصال بالإنترنت غير متاح؛ في انتظار عودته."
+                if (networkAvailable) "جارٍ بدء التنزيل..." else "الاتصال بالإنترنت غير متاح؛ في انتظار عودته."
             )
 
             val sharedEstimator = DownloadProgressEstimator(
@@ -1302,16 +1302,16 @@ class DownloadForegroundService : Service() {
 
         val summary = when {
             waitingCount > 0 && runningCount > 0 ->
-                "جاري التنزيل • بعض المهام تنتظر الإنترنت"
+                "جارٍ التنزيل • بعض المهام تنتظر الإنترنت"
 
             waitingCount > 0 ->
                 "$waitingCount تنزيلات في انتظار الإنترنت"
 
             runningCount > 0 && queuedCount > 0 ->
-                "جاري تنزيل $runningCount • $queuedCount في الانتظار"
+                "جارٍ تنزيل $runningCount • $queuedCount في الانتظار"
 
             runningCount > 0 ->
-                "جاري تنزيل $runningCount فيديو"
+                "جارٍ تنزيل $runningCount فيديو"
 
             queuedCount > 0 ->
                 "$queuedCount فيديو في قائمة الانتظار"
@@ -1426,7 +1426,7 @@ class DownloadForegroundService : Service() {
                 "تم إلغاء التنزيل"
 
             else ->
-                task.message.ifBlank { "جاري تنزيل الفيديو" }
+                task.message.ifBlank { "جارٍ تنزيل الفيديو" }
         }
 
         fun createRemoteViews(

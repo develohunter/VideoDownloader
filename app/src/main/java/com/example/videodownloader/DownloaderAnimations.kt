@@ -3,14 +3,20 @@ package com.example.videodownloader
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,10 +34,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.videodownloader.ui.theme.AppPalette
 
-/** Two calm Aurora waves only. Motion is deliberately slow and low-amplitude. */
+/** Cinematic background image with a restrained, slow monochrome light drift. */
 @Composable
 internal fun AuroraAnimatedBackground(
     modifier: Modifier = Modifier,
@@ -56,108 +66,73 @@ internal fun AuroraAnimatedBackground(
         }
     }
 
-    Box(
-        modifier = modifier
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        Color(0xFF0D1633),
-                        Color(0xFF171D43),
-                        Color(0xFF251B4A)
-                    )
-                )
-            )
-            .drawBehind {
-                val phase = motion.value * (2f * Math.PI.toFloat())
-                val driftA = kotlin.math.sin(phase)
-                val driftB = kotlin.math.sin(phase + 2.1f)
-                val w = size.width
-                val h = size.height
-
-                // Broad, restrained blue glow.
-                val blueCenter = Offset(
-                    w * (0.84f - 0.018f * driftA),
-                    h * (0.08f + 0.009f * driftB)
-                )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(Color(0x665F6DDA), Color.Transparent),
-                        center = blueCenter,
-                        radius = w * 0.82f
-                    ),
-                    radius = w * 0.82f,
-                    center = blueCenter
-                )
-
-                // Soft violet glow, with no extra wave layers.
-                val violetCenter = Offset(
-                    w * (0.06f + 0.020f * driftB),
-                    h * (0.58f + 0.012f * driftA)
-                )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(Color(0x554A83C9), Color.Transparent),
-                        center = violetCenter,
-                        radius = w * 0.76f
-                    ),
-                    radius = w * 0.76f,
-                    center = violetCenter
-                )
-
-                // Upper wave.
-                val upperWave = Path().apply {
-                    moveTo(0f, h * (0.08f + 0.008f * driftA))
-                    cubicTo(
-                        w * 0.28f, h * (0.01f + 0.009f * driftB),
-                        w * 0.66f, h * (0.22f + 0.010f * driftA),
-                        w, h * (0.09f + 0.008f * driftB)
-                    )
-                    lineTo(w, h * (0.34f + 0.008f * driftA))
-                    cubicTo(
-                        w * 0.70f, h * (0.43f + 0.008f * driftB),
-                        w * 0.30f, h * (0.20f + 0.009f * driftA),
-                        0f, h * (0.35f + 0.008f * driftB)
-                    )
-                    close()
-                }
-                drawPath(
-                    path = upperWave,
-                    brush = Brush.linearGradient(
+    Box(modifier = modifier.background(AppPalette.Black)) {
+        Image(
+            painter = painterResource(R.drawable.background),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
                         colors = listOf(
-                            Color(0x224E75C9),
-                            Color(0x447B59C9),
-                            Color(0x114E75C9)
-                        ),
-                        start = Offset(0f, h * 0.08f),
-                        end = Offset(w, h * 0.35f)
+                            Color.Black.copy(alpha = 0.10f),
+                            Color.Black.copy(alpha = 0.20f),
+                            Color.Black.copy(alpha = 0.34f)
+                        )
                     )
                 )
-
-                // Lower wave. No middle wave or extra ribbons.
-                val lowerWave = Path().apply {
-                    moveTo(0f, h * (0.78f + 0.008f * driftB))
-                    cubicTo(
-                        w * 0.30f, h * (0.65f + 0.008f * driftA),
-                        w * 0.66f, h * (0.94f + 0.009f * driftB),
-                        w, h * (0.77f + 0.008f * driftA)
+                .drawBehind {
+                    val phase = motion.value * (2f * Math.PI.toFloat())
+                    val driftX = kotlin.math.sin(phase) * size.width * 0.035f
+                    val driftY = kotlin.math.sin(phase + 1.7f) * size.height * 0.025f
+                    val glowCenter = Offset(
+                        size.width * 0.16f + driftX,
+                        size.height * 0.12f + driftY
                     )
-                    lineTo(w, h)
-                    lineTo(0f, h)
-                    close()
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = 0.055f),
+                                Color.Transparent
+                            ),
+                            center = glowCenter,
+                            radius = size.width * 0.72f
+                        ),
+                        radius = size.width * 0.72f,
+                        center = glowCenter
+                    )
                 }
-                drawPath(
-                    path = lowerWave,
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            Color(0x114E75C9),
-                            Color(0x337B59C9),
-                            Color(0x224E75C9)
-                        ),
-                        start = Offset(0f, h * 0.70f),
-                        end = Offset(w, h)
-                    )
-                )
-            }
+        )
+    }
+}
+
+internal data class PressFeedbackState(
+    val interactionSource: MutableInteractionSource,
+    val scale: Float,
+    val offsetY: Dp
+)
+
+@Composable
+internal fun rememberPressFeedback(): PressFeedbackState {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressProgress by animateFloatAsState(
+        targetValue = if (isPressed) 1f else 0f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "unifiedPressFeedback"
+    )
+
+    return PressFeedbackState(
+        interactionSource = interactionSource,
+        scale = 1f - (0.025f * pressProgress),
+        offsetY = 2.dp * pressProgress
     )
 }
 
@@ -440,7 +415,7 @@ internal fun AnalysisAnimation(
             )
 
             drawRoundRect(
-                color = accent.copy(alpha = 0.42f),
+                color = accent.copy(alpha = 0.30f),
                 topLeft = Offset(left, top),
                 size = Size(panelWidth, panelHeight),
                 cornerRadius = CornerRadius(9.dp.toPx()),
@@ -453,9 +428,9 @@ internal fun AnalysisAnimation(
             val tileHeight = panelHeight - 18.dp.toPx()
 
             val tileColors = listOf(
-                Color(0xFF526FAE),
-                Color(0xFF665A9D),
-                Color(0xFF3D7194)
+                Color(0xFF777777),
+                Color(0xFF555555),
+                Color(0xFF888888)
             )
 
             for (index in 0..2) {
@@ -495,7 +470,7 @@ internal fun AnalysisAnimation(
             )
 
             drawLine(
-                color = Color(0xFFE3DCFF).copy(
+                color = Color(0xFFF0F0F0).copy(
                     alpha = 0.90f * scanGlow.value
                 ),
                 start = Offset(scannerX, top - 1.dp.toPx()),
@@ -506,7 +481,7 @@ internal fun AnalysisAnimation(
         }
 
         Text(
-            text = "جاري فحص الفيديو واستخراج الجودات",
+            text = "جارٍ فحص الفيديو واستخراج الجودات",
             color = muted,
             fontSize = 11.sp
         )

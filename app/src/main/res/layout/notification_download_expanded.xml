@@ -21,7 +21,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="7dp"
-        android:text="جاري التنزيل"
+        android:text="جارٍ التنزيل"
         android:textColor="#62666D"
         android:textSize="13sp"
         android:maxLines="2"

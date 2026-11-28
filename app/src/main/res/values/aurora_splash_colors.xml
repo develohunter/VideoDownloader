@@ -1,7 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="aurora_splash_background">#0D1633</color>
-    <color name="aurora_status_bar">#0D1633</color>
-    <color name="aurora_navigation_bar">#0D1633</color>
-    <color name="aurora_accent">#A99CFF</color>
+    <color name="aurora_splash_background">#FF000000</color>
+    <color name="aurora_status_bar">#FF000000</color>
+    <color name="aurora_navigation_bar">#FF000000</color>
+    <color name="aurora_accent">#FFF4F4F4</color>
 </resources>

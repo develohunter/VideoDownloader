@@ -130,7 +130,7 @@ internal fun downloadSelectedVideo(
         reportProgress(
             stage = DownloadStage.VIDEO_DOWNLOAD,
             stagePercent = 0f,
-            message = "جاري تنزيل الفيديو..."
+            message = "جارٍ تنزيل الفيديو..."
         )
 
         val videoStartedAt = SystemClock.elapsedRealtime()
@@ -259,7 +259,7 @@ internal fun downloadSelectedVideo(
             reportProgress(
                 DownloadStage.AUDIO_DOWNLOAD,
                 0f,
-                "جاري تنزيل الصوت..."
+                "جارٍ تنزيل الصوت..."
             )
 
             val audioErrors = mutableListOf<String>()
@@ -271,7 +271,7 @@ internal fun downloadSelectedVideo(
                 reportProgress(
                     DownloadStage.AUDIO_DOWNLOAD,
                     0f,
-                    "جاري تجربة صيغة الصوت ${index + 1}/${candidates.size}..."
+                    "جارٍ تجربة صيغة الصوت ${index + 1}/${candidates.size}..."
                 )
 
                 val audioStartedAt = SystemClock.elapsedRealtime()
@@ -513,7 +513,7 @@ internal fun downloadSelectedVideo(
         reportProgress(
             DownloadStage.PROCESSING,
             0f,
-            "جاري تجهيز ملف MP4 النهائي..."
+            "جارٍ تجهيز ملف MP4 النهائي..."
         )
 
         val mergedFile = File(
@@ -685,7 +685,7 @@ internal fun downloadSelectedVideo(
                     reportProgress(
                         stage = DownloadStage.PROCESSING,
                         stagePercent = processingProgress,
-                        message = "جاري معالجة الفيديو...",
+                        message = "جارٍ معالجة الفيديو...",
                         etaMs = processingEtaMs
                     )
 
@@ -842,7 +842,7 @@ internal fun downloadSelectedVideo(
         reportProgress(
             DownloadStage.VALIDATING,
             0f,
-            "جاري التحقق من سلامة الفيديو..."
+            "جارٍ التحقق من سلامة الفيديو..."
         )
         val finalProbeStartedAt = SystemClock.elapsedRealtime()
 
@@ -939,7 +939,7 @@ internal fun downloadSelectedVideo(
         reportProgress(
             DownloadStage.SAVING,
             0f,
-            "جاري حفظ الفيديو..."
+            "جارٍ حفظ الفيديو..."
         )
 
         // -------------------------------------------------
@@ -964,7 +964,7 @@ internal fun downloadSelectedVideo(
             reportProgress(
                 stage = DownloadStage.SAVING,
                 stagePercent = copyProgress,
-                message = "جاري حفظ الفيديو: ${copyProgress.toInt()}%",
+                message = "جارٍ حفظ الفيديو: ${copyProgress.toInt()}%",
                 etaMs = saveEtaMs
             )
         }
