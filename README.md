@@ -1,3 +1,5 @@
+ <div align="center">
+
 # 📥 VideoDownloader
 
 **Download your videos. Choose your quality. Keep them on your device.**
@@ -55,4 +57,121 @@ An Android video downloader with flexible quality options, background downloads,
 | Feature | Description |
 |---|---|
 | 🎨 Simple UI | Clean interface and animated splash screen |
-| 🎚️ Quality Selection | Four levels: Low, Medium, High, and
+| 🎚️ Quality Selection | Four levels: Low, Medium, High, and Ultra |
+| 🔍 Video Analysis | Preview available formats and estimated file sizes |
+| ⚡ Background Downloads | Continue downloading while using other apps |
+| 🔔 Notifications | Monitor download progress and status |
+| 📋 Download Queue | Organize and manage multiple downloads |
+| ⏱️ Time Estimation | Estimate download and processing time |
+| 📁 Automatic Saving | Save videos to `Movies/Video Downloader` |
+| 🕹️ Frame Catcher | Built-in mini-game with scores, combos, lives, and increasing difficulty |
+| 🏆 Best Score | Save and track your highest game score |
+
+## 🌐 Supported Platforms
+
+- YouTube
+- Facebook
+- Instagram
+- TikTok
+
+Powered by **yt-dlp**. Availability depends on website accessibility and supported extractors. Not every link is guaranteed to work.
+
+## 🚀 How to Use
+
+1. Paste a video URL.
+2. Analyze the video.
+3. Choose your preferred quality.
+4. Start downloading.
+5. Find your video in `Movies/Video Downloader`.
+
+## 🧰 Technology Stack
+
+`Kotlin` · `Jetpack Compose` · `yt-dlp` · `FFmpeg` · `Kotlin Coroutines` · `Android Foreground Services` · `Room Database`
+
+## ⬇️ Download
+
+<div align="center">
+
+### Get VideoDownloader
+
+Download available versions from GitHub Releases.
+
+<a href="https://github.com/develohunter/VideoDownloader/releases">
+  <img src="https://img.shields.io/badge/Download-GitHub%20Releases-2ea44f?style=for-the-badge&logo=github" alt="Download from GitHub Releases"/>
+</a>
+
+</div>
+
+## 🛠️ Build from Source
+
+**Requirements:** Android Studio, Android SDK, and an internet connection.
+
+**Windows**
+```bash
+gradlew.bat :app:assembleDebug
+```
+
+**Linux / macOS**
+```bash
+./gradlew :app:assembleDebug
+```
+
+## ⚖️ Responsible Use
+
+Download only content you own or have permission to download. Respect copyright laws and platform terms of service.
+
+---
+
+<details>
+<summary><strong>🇪🇬 الوصف باللغة العربية</strong></summary>
+
+# VideoDownloader — حمّل فيديوهاتك بسهولة
+
+تطبيق أندرويد لتنزيل الفيديوهات من المنصات المدعومة، واختيار الجودة المناسبة، وحفظ الفيديوهات على جهازك.
+
+## ✨ المميزات
+
+- 🎨 واجهة بسيطة وشاشة بداية متحركة.
+- 🎚️ أربع مستويات للجودة: ضعيفة، متوسطة، قوية، وفائقة.
+- 🔍 تحليل الفيديو وعرض الصيغ والأحجام التقديرية.
+- ⚡ التنزيل في الخلفية أثناء استخدام تطبيقات أخرى.
+- 🔔 إشعارات لمتابعة تقدم التنزيل.
+- 📋 قائمة انتظار لإدارة التنزيلات.
+- ⏱️ تقدير وقت التنزيل والمعالجة.
+- 📁 حفظ تلقائي في `Movies/Video Downloader`.
+- 🕹️ لعبة **Frame Catcher** المدمجة بنظام نقاط ومجموعات متتالية ومحاولات وصعوبة متزايدة.
+- 🏆 حفظ أفضل نتيجة في اللعبة.
+
+## 🌐 المواقع المدعومة
+
+YouTube وFacebook وInstagram وTikTok.
+
+يعتمد التطبيق على yt-dlp، ويختلف دعم الروابط حسب الموقع وإمكانية الوصول إلى المحتوى.
+
+## 🚀 طريقة الاستخدام
+
+1. الصق رابط الفيديو.
+2. حلّل الرابط.
+3. اختار الجودة المناسبة.
+4. ابدأ التنزيل.
+5. هتلاقي الفيديو في مجلد `Movies/Video Downloader`.
+
+## ⬇️ التحميل
+
+[تحميل الإصدارات من GitHub Releases](https://github.com/develohunter/VideoDownloader/releases)
+
+## ⚖️ الاستخدام المسؤول
+
+نزّل المحتوى الذي تملكه أو لديك إذن بتنزيله، واحترم حقوق النشر وشروط استخدام المنصات.
+
+</details>
+
+---
+
+<div align="center">
+
+**VideoDownloader — Your videos, saved on your device.**
+
+<sub>Made for Android ❤️</sub>
+
+</div>
